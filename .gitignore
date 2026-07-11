@@ -1,0 +1,11 @@
+aldprompt.db
+*.db-journal
+*.db-wal
+*.db-shm
+bin/
+data/
+docs/
+static/css/style.css
+_templ.go
+*.swp
+.env
