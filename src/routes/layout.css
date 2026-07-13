@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-primary-lightest: #dad7cd;
+  --color-primary-light: #a3b18a;
+  --color-primary-medium: #588157;
+  --color-primary-dark: #3a5a40;
+  --color-primary-darkest: #344e41;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* VS Code dark+ backgrounds with our custom green accents */
+.dark {
+  --color-slate-950: #1e1e1e; /* Main page background (VS Code dark+) */
+  --color-slate-900: #252526; /* Sidebar, Cards, Header (VS Code secondary bg) */
+  --color-slate-850: #2d2d30;
+  --color-slate-800: #3e3e42; /* Default border color */
+  --color-slate-700: #588157; /* Custom green accent (Border active) */
+  --color-slate-600: #a3b18a; /* Custom light green */
+  --color-slate-500: #858585; /* Muted texts */
+  --color-slate-400: #cccccc; /* Secondary texts */
+  --color-slate-300: #d4d4d4;
+  --color-slate-200: #dad7cd; /* Lightest custom green text/icon accent */
+  --color-slate-100: #ffffff; /* Primary texts */
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}

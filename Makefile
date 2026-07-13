@@ -1,51 +1,39 @@
-export GOPATH := $(shell go env GOPATH)
-export PATH := $(GOPATH)/bin:$(PATH)
+SHELL := /bin/bash
+BUN := /home/aldinal21/.bun/bin/bun
 
-.PHONY: dev build clean templ tailwind swag
+# Load environment variables if .env exists
+ifneq (,$(wildcard .env))
+    include .env
+    export $(shell sed 's/=.*//' .env)
+endif
 
-# === Development ===
-dev:
-	@make tailwind-once
-	@air
+# Check environment for Port
+ifeq ($(shell echo "$(ENV)" | tr '[:upper:]' '[:lower:]'),dev)
+    APP_PORT := 4002
+else
+    APP_PORT := 5002
+endif
 
-templ:
-	@templ generate
+.PHONY: dev build db-push seed check-env
 
-tailwind:
-	@./tailwindcss -i ./static/css/input.css -o ./static/css/style.css --watch
+check-env:
+	@if [ ! -f .env ]; then \
+		echo "ERROR: .env file is missing! Application requires .env to run."; \
+		exit 1; \
+	fi
+	@if [ -z "$(DATABASE_URL)" ]; then \
+		echo "ERROR: DATABASE_URL is not defined in .env!"; \
+		exit 1; \
+	fi
 
-tailwind-once:
-	@./tailwindcss -i ./static/css/input.css -o ./static/css/style.css
+dev: check-env
+	PORT=$(APP_PORT) DATABASE_URL=$(DATABASE_URL) $(BUN) run dev --port $(APP_PORT) --host 0.0.0.0
 
-# === Build ===
-build: templ tailwind-once swag
-	@go build -o bin/aldprompt ./cmd/web/
+build: check-env
+	DATABASE_URL=$(DATABASE_URL) $(BUN) run build
 
-run: templ tailwind-once swag
-	@go run ./cmd/web/
+db-push: check-env
+	DATABASE_URL=$(DATABASE_URL) $(BUN) run db:push
 
-# === Swagger ===
-swag:
-	@swag init -g cmd/web/main.go -o ./docs
-
-# === Clean ===
-clean:
-	@rm -rf bin/ docs/ static/css/style.css
-	@rm -f **/*_templ.go
-
-# === Dependencies ===
-deps:
-	@go install github.com/a-h/templ/cmd/templ@latest
-	@go install github.com/air-verse/air@latest
-	@go install github.com/swaggo/swag/cmd/swag@latest
-	@go mod tidy
-	@go mod download
-
-# === Data directory ===
-data:
-	@mkdir -p data
-
-# === First-time setup ===
-setup: data deps
-	@cp -n .env.example .env 2>/dev/null || true
-	@echo "Setup complete. Run 'make dev' to start."
+seed: check-env
+	DATABASE_URL=$(DATABASE_URL) $(BUN) x tsx seed.js

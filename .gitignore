@@ -9,3 +9,12 @@ static/css/style.css
 _templ.go
 *.swp
 .env
+.npmrc
+.svelte-kit/
+.vscode/
+build/
+node_modules/
+local.db
+graphify-out/
+tailwindcss
+tmp/
